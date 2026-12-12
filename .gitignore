@@ -1,0 +1,20 @@
+# Backups y archivos pesados de SQL Server (no se suben al repositorio)
+*.bak
+*.mdf
+*.ldf
+*.zip
+
+# Archivos de SSMS / Visual Studio
+*.ssmssln
+*.ssmssqlproj
+.vs/
+*.suo
+*.user
+
+# Sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Archivos temporales de Office
+~$*
