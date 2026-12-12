@@ -1,0 +1,30 @@
+@startuml arquitectura
+title Arquitectura Medallion - Proyecto BFN
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+package "Fuentes" {
+  database "BFN_Operacional\n(SQL Server 2025)\nCliente, Cuenta, Moneda,\nTipoTransaccion,\nSaldoInicialCuenta, Transaccion" as BFN
+  file "02_TipoCambio.csv\n(USD y EUR diarios)" as TC
+  file "03_Sucursales.xlsx\n(guardado como CSV)" as SUC
+}
+
+package "BFN_Medallion" {
+  rectangle "bronze\ncopia cruda por lote\n- maestras: foto completa\n- transacciones: marca de agua IdRegistroOrigen\n- tipo de cambio: solo fecha + moneda nuevas" as BRONZE
+  rectangle "silver\nlimpio y validado\n- limpieza (TRIM, tipos, NO REGISTRADO)\n- reglas por tabla; las inválidas no pasan\n- maestras: insertar / actualizar si cambió" as SILVER
+  rectangle "gold (Data Warehouse)\n- 7 dimensiones\n- FactTransaccion (movimientos)\n- FactSaldoCuenta (cuenta x mes)" as GOLD
+  rectangle "etl.LoteCarga\nestado del lote:\nBRONZE -> SILVER -> GOLD" as LOTE
+}
+
+BFN --> BRONZE : ETL 01\n05_etl01_cargar_bronze.sql
+TC --> BRONZE : BULK INSERT
+SUC --> BRONZE : BULK INSERT
+BRONZE --> SILVER : ETL 02\n06_etl02_cargar_silver.sql
+SILVER --> GOLD : ETL 02\n07 dimensiones -> 08 transacciones -> 09 saldos
+LOTE .. BRONZE
+LOTE .. SILVER
+LOTE .. GOLD
+
+@enduml

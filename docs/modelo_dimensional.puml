@@ -1,0 +1,100 @@
+@startuml modelo_dimensional
+title Modelo dimensional (esquema gold)
+
+hide circle
+skinparam linetype polyline
+skinparam nodesep 30
+skinparam ranksep 60
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+entity "gold.DimFecha" as DimFecha {
+  * FechaKey : INT (yyyymmdd)
+  --
+  Fecha, Anio, Trimestre, Mes, NombreMes
+  DiaMes, DiaSemana, NombreDia, AnioMes, EsFinDeMes
+}
+
+entity "gold.DimCliente" as DimCliente {
+  * ClienteKey : INT
+  --
+  IdCliente, Identificacion, Nombre, Apellido
+  NombreCompleto, Correo, Telefono
+  FechaNacimiento, FechaRegistro, Estado
+}
+
+entity "gold.DimSucursal" as DimSucursal {
+  * SucursalKey : INT
+  --
+  CodigoSucursal, IdSucursal, Nombre
+  Provincia, Canton, Estado
+}
+
+entity "gold.DimMoneda" as DimMoneda {
+  * MonedaKey : INT
+  --
+  IdMoneda, CodigoISO, Nombre, EsBase
+}
+
+entity "gold.DimTipoTransaccion" as DimTipo {
+  * TipoTransaccionKey : INT
+  --
+  IdTipoTransaccion, Codigo, Nombre
+  RequiereDestino, NaturalezaOrigen, NaturalezaDestino
+}
+
+entity "gold.DimCuenta" as DimCuenta {
+  * CuentaKey : INT
+  --
+  IdCuenta, NumeroCuenta, TipoCuenta, FechaApertura
+  Estado, IdCliente, CodigoSucursal, CodigoMoneda
+}
+
+entity "gold.DimSaldoCuenta" as DimSaldo {
+  * SaldoCuentaKey : INT
+  --
+  CuentaKey (FK), MonedaKey (FK)
+  IdSaldoInicial, IdCuenta
+  FechaSaldoInicial, SaldoInicial
+}
+
+entity "gold.FactTransaccion" as FactTx {
+  * MovimientoKey : BIGINT
+  --
+  IdTransaccion, IdRegistroOrigen
+  TipoMovimiento (ORIGEN / DESTINO)
+  FechaKey (FK), CuentaKey (FK), ClienteKey (FK)
+  SucursalKey (FK), TipoTransaccionKey (FK), MonedaKey (FK)
+  FechaHoraTransaccion, Naturaleza (C/D), Estado (A/P)
+  MontoOriginal, TipoCambioCRC, MontoCRC
+  MontoNeto, MontoNetoCRC
+  UNIQUE (IdTransaccion, TipoMovimiento)
+}
+
+entity "gold.FactSaldoCuenta" as FactSaldo {
+  * SaldoKey : BIGINT
+  --
+  FechaCierreKey (FK), CuentaKey (FK), ClienteKey (FK)
+  SucursalKey (FK), MonedaKey (FK)
+  SaldoInicial, TotalCreditos, TotalDebitos, SaldoFinal
+  CantidadMovimientos, TipoCambioCierre
+  SaldoInicialCRC, SaldoFinalCRC
+  UNIQUE (CuentaKey, FechaCierreKey)
+}
+
+DimFecha    ||-down-o{ FactTx
+DimCliente  ||-down-o{ FactTx
+DimSucursal ||-down-o{ FactTx
+DimMoneda   ||-down-o{ FactTx
+FactTx      }o-down-|| DimTipo
+FactTx      }o-down-|| DimCuenta
+
+DimFecha    ||-down-o{ FactSaldo
+DimCliente  ||-down-o{ FactSaldo
+DimSucursal ||-down-o{ FactSaldo
+DimMoneda   ||-down-o{ FactSaldo
+FactSaldo   }o-down-|| DimCuenta
+
+DimCuenta   ||-right-|| DimSaldo
+
+@enduml
