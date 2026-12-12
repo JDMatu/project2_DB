@@ -1,24 +1,15 @@
-﻿/* =====================================================================
-   00 - Restaurar la base operacional
-   ===================================================================== */
+﻿-- 00. Restaurar BFN_Operacional (requiere SQL Server 2025). Ajustar rutas.
 USE master;
 GO
-
--- Nombres lógicos de los archivos dentro del backup
-RESTORE FILELISTONLY FROM DISK = N'C:\BFN\BFN_Operacional.bak';
-GO
-
-RESTORE DATABASE BFN_Operacional
-FROM DISK = N'C:\BFN\BFN_Operacional.bak'
+RESTORE DATABASE BFN_Operacional FROM DISK = N'C:\BFN\BFN_Operacional.bak'
 WITH MOVE N'BFN_Operacional'     TO N'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\BFN_Operacional.mdf',
      MOVE N'BFN_Operacional_log' TO N'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\BFN_Operacional_log.ldf',
-     REPLACE, STATS = 10;
+     REPLACE;
 GO
-
-SELECT 'Cliente' AS Tabla, COUNT(*) AS Filas FROM BFN_Operacional.dbo.Cliente
-UNION ALL SELECT 'Cuenta', COUNT(*) FROM BFN_Operacional.dbo.Cuenta
-UNION ALL SELECT 'Moneda', COUNT(*) FROM BFN_Operacional.dbo.Moneda
-UNION ALL SELECT 'SaldoInicialCuenta', COUNT(*) FROM BFN_Operacional.dbo.SaldoInicialCuenta
-UNION ALL SELECT 'TipoTransaccion', COUNT(*) FROM BFN_Operacional.dbo.TipoTransaccion
-UNION ALL SELECT 'Transaccion', COUNT(*) FROM BFN_Operacional.dbo.Transaccion;
-GO
+-- Esperado: 200, 300, 4, 300, 5, 5000
+SELECT (SELECT COUNT(*) FROM BFN_Operacional.dbo.Cliente)            AS Cliente,
+       (SELECT COUNT(*) FROM BFN_Operacional.dbo.Cuenta)             AS Cuenta,
+       (SELECT COUNT(*) FROM BFN_Operacional.dbo.Moneda)             AS Moneda,
+       (SELECT COUNT(*) FROM BFN_Operacional.dbo.SaldoInicialCuenta) AS SaldoInicial,
+       (SELECT COUNT(*) FROM BFN_Operacional.dbo.TipoTransaccion)    AS TipoTransaccion,
+       (SELECT COUNT(*) FROM BFN_Operacional.dbo.Transaccion)        AS Transaccion;
